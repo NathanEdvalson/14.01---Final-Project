@@ -6,3 +6,19 @@ body {
 a {
   color: #00B7FF;
 }
+
+header {
+  background-color: #10291D;
+  color: #F7F7F7;
+  padding: 20px;
+}
+
+header a {
+  color: #F7F7F7;
+}
+
+header a:hover,
+header a:focus {
+  color: #8C92AC;
+}
+
