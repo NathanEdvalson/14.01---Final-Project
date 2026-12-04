@@ -1,56 +1,129 @@
 var express = require('express');
 var router = express.Router();
 
-/* GET home page. */
-router.get('/', function(req, res, next){
+// Comment configuration
+const MAX_COMMENT_LENGTH = 500;
+const COMMENTS_PER_PAGE = 10;
+
+// Escape HTML characters to prevent XSS
+function sanitizeInput(input) {
+  return input
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#x27;');
+}
+
+/* GET comments page */
+router.get('/', function(req, res) {
+  const page = Math.max(1, parseInt(req.query.page, 10) || 1);
+  const offset = (page - 1) * COMMENTS_PER_PAGE;
+
   try {
-    req.db.query('SELECT * FROM todos;', (err, results) => {
-      if (err) {
-        console.error('Error fetching todos:', err);
-        return res.status(500).send('Error fetching todos');
+    req.db.query(
+      'SELECT COUNT(*) AS total FROM comments',
+      (err, countResults) => {
+        if (err) {
+          console.error('Error counting comments:', err);
+          return res.status(500).render('index', {
+            title: 'Comments',
+            comments: [],
+            error: 'Unable to load comments. Please try again later.',
+            currentPage: 1,
+            totalPages: 1
+          });
+        }
+
+        const totalComments = countResults[0].total;
+        const totalPages = Math.max(
+          1,
+          Math.ceil(totalComments / COMMENTS_PER_PAGE)
+        );
+
+        const currentPage = Math.min(page, totalPages);
+        const currentOffset = (currentPage - 1) * COMMENTS_PER_PAGE;
+
+        req.db.query(
+          `SELECT id, comment, created_at
+           FROM comments
+           ORDER BY created_at DESC, id DESC
+           LIMIT ? OFFSET ?`,
+          [COMMENTS_PER_PAGE, currentOffset],
+          (err, results) => {
+            if (err) {
+              console.error('Error fetching comments:', err);
+              return res.status(500).render('index', {
+                title: 'Comments',
+                comments: [],
+                error: 'Unable to retrieve comments. Please try again later.',
+                currentPage: 1,
+                totalPages: 1
+              });
+            }
+
+            res.render('index', {
+              title: 'Comments',
+              comments: results,
+              error: req.query.error || null,
+              success: req.query.success || null,
+              currentPage: currentPage,
+              totalPages: totalPages
+            });
+          }
+        );
       }
-      res.render('index', { title: 'My Simple TODO', todos: results });
-    });
+    );
   } catch (error) {
-    console.error('Error fetching items:', error);
-    res.status(500).send('Error fetching items');
+    console.error('Unexpected error:', error);
+    res.status(500).send('An unexpected error occurred.');
   }
 });
 
-router.post('/create', function (req, res, next) {
-    const { task } = req.body;
-    try {
-      req.db.query('INSERT INTO todos (task) VALUES (?);', [task], (err, results) => {
-        if (err) {
-          console.error('Error adding todo:', err);
-          return res.status(500).send('Error adding todo');
-        }
-        console.log('Todo added successfully:', results);
-        // Redirect to the home page after adding
-        res.redirect('/comments');
-      });
-    } catch (error) {
-      console.error('Error adding todo:', error);
-      res.status(500).send('Error adding todo');
-    }
-});
+/* POST a new comment */
+router.post('/create', function(req, res) {
+  const { comment } = req.body;
 
-router.post('/delete', function (req, res, next) {
-    const { id } = req.body;
-    try {
-      req.db.query('DELETE FROM todos WHERE id = ?;', [id], (err, results) => {
+  // Validate input on the server
+  if (typeof comment !== 'string' || comment.trim().length === 0) {
+    return res.redirect('/comments?error=' +
+      encodeURIComponent('Comment cannot be empty.'));
+  }
+
+  const trimmedComment = comment.trim();
+
+  if (trimmedComment.length > MAX_COMMENT_LENGTH) {
+    return res.redirect('/comments?error=' +
+      encodeURIComponent(
+        'Comment cannot exceed 500 characters.'
+      ));
+  }
+
+ // Sanitize the comment
+  const sanitizedComment = sanitizeInput(trimmedComment);
+
+  try {
+    req.db.query(
+      'INSERT INTO comments (comment) VALUES (?)',
+      [sanitizedComment],
+      (err, results) => {
         if (err) {
-          console.error('Error deleting todo:', err);
-          return res.status(500).send('Error deleting todo');
+          console.error('Error adding comment:', err);
+          return res.redirect('/comments?error=' +
+            encodeURIComponent(
+              'Unable to post your comment. Please try again.'
+            ));
         }
-        console.log('Todo deleted successfully:', results);
-        // Redirect to the home page after deletion
-        res.redirect('/comments');
-    });
-    }catch (error) {
-        console.error('Error deleting todo:', error);
-        res.status(500).send('Error deleting todo:');
-    }
+
+        res.redirect('/comments?success=' +
+          encodeURIComponent('Your comment was posted successfully.'));
+      }
+    );
+  } catch (error) {
+    console.error('Unexpected error adding comment:', error);
+    res.redirect('/comments?error=' +
+      encodeURIComponent('An unexpected error occurred.'));
+  }
 });
 
 module.exports = router;

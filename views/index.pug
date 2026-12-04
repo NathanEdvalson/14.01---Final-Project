@@ -1,23 +1,60 @@
 extends layout
 
 block content
-  h3= title
-  p Welcome to #{title}
-  ol
-  each val in todos
-    li
-      span= val.task + ' - '
-      if val.completed > 0
-        span Completed
-      else
-        span Not Completed
-      form(method='POST' action='/comments/delete')
-        input(type='hidden', name='id', value=val.id)
-        button(type='submit') Delete
+  h3 Welcome to Comments
+
+  //- Display error messages
+  if error
+    .alert.alert-danger(role='alert')
+      = error
+
+  //- Display success messages
+  if success
+    .alert.alert-success(role='alert')
+      = success
 
   hr
-  h2 Add a new task
+
+  h2 Post a comment
+
   form(method='POST' action='/comments/create')
-    label(for='task') Task:
-    input(type='text', name='task', id='task', required)
-    button(type='submit') Create Task
+    label(for='comment') Your comment:
+    textarea(
+      name='comment'
+      id='comment'
+      required
+      maxlength='500'
+      rows='4'
+      placeholder='Write your comment here...'
+    )
+    button(type='submit') Post Comment
+
+  hr
+
+  h2 Comments
+
+  if comments.length > 0
+    each val in comments
+      .comment
+        p= val.comment
+
+        small
+          | Posted on:
+          = ' ' + new Date(val.created_at).toLocaleString()
+
+        hr
+
+    //- Pagination controls
+    .pagination
+      if currentPage > 1
+        a(href='/comments?page=' + (currentPage - 1)) Previous
+        | &nbsp;
+
+      span Page #{currentPage} of #{totalPages}
+
+      if currentPage < totalPages
+        | &nbsp;
+        a(href='/comments?page=' + (currentPage + 1)) Next
+
+  else
+    p No comments have been posted yet.
