@@ -2,7 +2,13 @@ extends layout
 
 block content
 
-  h2 Menu
-  p This is the menu.
-  p
-    a(href="/comments") Join the discussion
+  h2 Downtown Donuts Menu
+  object(
+    data="/downtown_donuts_menu.pdf"
+    type="application/pdf"
+    height="700"
+    style="border: 0;"
+    title="Menu Viewer"
+  )
+    p It appears your browser doesn't support embedded PDFs. 
+      a(href="/downtown_donuts_menu.pdf") Download the menu instead.

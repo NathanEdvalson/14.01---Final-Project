@@ -5,14 +5,6 @@
   padding: 0;
 }
 
-body {
-  font: 14px "Montserrat Regular", Helvetica, Arial, sans-serif;
-}
-
-a {
-  color: #00B7FF;
-}
-
 /* Border lines Styles*/
 hr {
   border: none;
@@ -62,16 +54,33 @@ nav a:hover {
   transform: translateY(-2px);
 }
 
+/*Imbedded Pdf Formating*/
+object {
+  display: block;       /* Required for margin: auto to work */
+  width: 80%;           /* Must be narrower than the parent container */
+  margin: 20px auto;    /* 20px top/bottom margin, auto left/right */
+}
+
 /* General Content Styling*/
+body {
+  font: 14px "Montserrat Regular", Helvetica, Arial, sans-serif;
+}
+
 h2 {
-  color: #d84367;
+  color: #000000;
+  width: fit-content;
+  margin: 12px auto;
+  text-align: center;
+  margin-top: 24px;
   margin-bottom: 12px;
-  border-bottom: 2px dashed #ff85a2;
+  border-bottom: 2px solid #F7C64A;
   padding-bottom: 5px;
+  text-align: center;
 }
 
 p {
   margin-bottom: 16px;
+  text-align: center;
 }
 
 /* Responsive adjustments for mobile */
