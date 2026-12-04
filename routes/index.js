@@ -27,7 +27,7 @@ router.post('/create', function (req, res, next) {
         }
         console.log('Todo added successfully:', results);
         // Redirect to the home page after adding
-        res.redirect('/');
+        res.redirect('/comments');
       });
     } catch (error) {
       console.error('Error adding todo:', error);
@@ -45,7 +45,7 @@ router.post('/delete', function (req, res, next) {
         }
         console.log('Todo deleted successfully:', results);
         // Redirect to the home page after deletion
-        res.redirect('/');
+        res.redirect('/comments');
     });
     }catch (error) {
         console.error('Error deleting todo:', error);

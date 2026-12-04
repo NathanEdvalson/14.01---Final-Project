@@ -11,13 +11,13 @@ block content
         span Completed
       else
         span Not Completed
-      form(method='POST' action='/delete')
+      form(method='POST' action='/comments/delete')
         input(type='hidden', name='id', value=val.id)
         button(type='submit') Delete
 
   hr
   h2 Add a new task
-  form(method='POST' action='/create')
+  form(method='POST' action='/comments/create')
     label(for='task') Task:
     input(type='text', name='task', id='task', required)
     button(type='submit') Create Task
