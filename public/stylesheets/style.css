@@ -1,24 +1,93 @@
+/* Base Style */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
 body {
-  padding: 50px;
-  font: 14px "Lucida Grande", Helvetica, Arial, sans-serif;
+  font: 14px "Montserrat Regular", Helvetica, Arial, sans-serif;
 }
 
 a {
   color: #00B7FF;
 }
 
-header {
+/* Border lines Styles*/
+hr {
+  border: none;
+  height: 2px;
+  background-color: #F7C64A;
+}
+
+/* Title Image Styling */
+.image-title {
+  display: flex;
+  justify-content: center;
+  width: 100%;
   background-color: #10291D;
+  padding: 12px 0;
+  box-sizing: border-box;
+}
+
+.image-title img {
+  display: block;
+  width: 20vw;
+  height: auto;
+}
+
+/* Link Styling */
+nav {
+  background-color: #10291D;
+  display: flex;
+  justify-content: center;
+  gap: 15px;
+  padding: 12px 20px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+nav a {
   color: #F7F7F7;
-  padding: 20px;
+  text-decoration: none;
+  font-weight: bold;
+  font-size: 1.1rem;
+  padding: 8px 18px;
+  border-radius: 20px;
+  transition: background-color 0.2s ease, transform 0.1s ease;
 }
 
-header a {
-  color: #F7F7F7;
+nav a:hover {
+  background-color: #8C92AC;
+  color: #ffffff;
+  transform: translateY(-2px);
 }
 
-header a:hover,
-header a:focus {
-  color: #8C92AC;
+/* General Content Styling*/
+h2 {
+  color: #d84367;
+  margin-bottom: 12px;
+  border-bottom: 2px dashed #ff85a2;
+  padding-bottom: 5px;
 }
 
+p {
+  margin-bottom: 16px;
+}
+
+/* Responsive adjustments for mobile */
+@media (max-width: 600px) {
+  h1 {
+    font-size: 2rem;
+  }
+
+  nav {
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+
+  nav a {
+    width: 100%;
+    text-align: center;
+  }
+}

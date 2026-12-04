@@ -3,12 +3,14 @@ html
   head
     title= title
     link(rel='stylesheet', href='/stylesheets/style.css')
-    h1 Downtown Donuts
-
+  body
+    .image-title
+      img(src='/images/DowntownDonuts_Label_Dark.png' alt='Label which reads: Downtown Donuts since 1992')
+    hr
     nav
       a(href="/") Home
-      a(href="/comments") Comments
       a(href="/menu") Menu
-      a(href="/about") About
-  body
+      a(href="/about") About Us
+      a(href="/comments") Customer Comments
+    hr
     block content
