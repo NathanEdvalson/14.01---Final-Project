@@ -1,7 +1,7 @@
 extends layout
 
 block content
-  h3 Welcome to Comments
+  h2 Customer Comments
 
   //- Display error messages
   if error
@@ -13,12 +13,8 @@ block content
     .alert.alert-success(role='alert')
       = success
 
-  hr
-
-  h2 Post a comment
-
   form(method='POST' action='/comments/create')
-    label(for='comment') Your comment:
+    label(for='comment') Post a comment:
     textarea(
       name='comment'
       id='comment'
